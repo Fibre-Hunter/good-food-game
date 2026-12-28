@@ -31,6 +31,13 @@ const {
 } = appModule.exports;
 const plain = value => JSON.parse(JSON.stringify(value));
 
+test("shows Plant Quest branding with the British English locale", () => {
+  assert.match(html, /<html lang="en-GB">/);
+  assert.match(html, /<title>Plant Quest — Your weekly plant-diversity challenge<\/title>/);
+  assert.match(html, /<span>Plant Quest<\/span><span class="brand-subtitle">Your weekly plant-diversity challenge<\/span>/);
+  assert.match(html, /plant-quest-backup-/);
+});
+
 test("parses comma-separated ingredients and ignores case and extra spaces", () => {
   assert.deepEqual(plain(parsePlantEntries("  Oats, flaxseed,   CHIA, Walnuts, blueberries ")), [
     "oats", "flaxseed", "chia", "walnuts", "blueberries"

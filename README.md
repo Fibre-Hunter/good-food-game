@@ -1,4 +1,6 @@
-# The Good Food Game
+# Plant Quest
+
+Your weekly plant-diversity challenge.
 
 A standalone, mobile-friendly plant-diversity tracker. Log comma-separated foods; the built-in plant library recognises common foods, aliases, and varieties, while unfamiliar foods wait in **My Plant Library** until classified. Weekly qualifying scores, daily streaks, achievements, and personal bests are calculated locally in the browser.
 
