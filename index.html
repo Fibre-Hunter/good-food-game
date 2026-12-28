@@ -36,7 +36,7 @@
         var(--cream);
       line-height: 1.5;
     }
-    button, input { font: inherit; }
+    button, input, select { font: inherit; }
     button { cursor: pointer; }
     button:focus-visible, input:focus-visible, textarea:focus-visible, label:focus-within {
       outline: 3px solid #e5b637;
@@ -129,6 +129,23 @@
     .recent-item strong { color: var(--green-900); }
     .backup-copy { margin: -5px 0 14px; color: var(--muted); font-size: .84rem; }
     .backup-actions { display: grid; gap: 8px; }
+    .library-tools { display: grid; gap: 10px; }
+    .library-search, .library-form input, .library-form select, .library-form textarea {
+      width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: white;
+    }
+    .library-form { display: grid; gap: 10px; }
+    .library-form label { display: grid; gap: 4px; color: var(--green-950); font-size: .82rem; font-weight: 700; }
+    .library-form textarea { min-height: 62px; resize: vertical; }
+    .library-section { margin-top: 20px; }
+    .library-section h3 { margin: 0 0 8px; color: var(--green-900); font-size: .92rem; }
+    .library-list { display: grid; gap: 7px; }
+    .library-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: #fafcf9; }
+    .library-item p { margin: 0; font-size: .82rem; overflow-wrap: anywhere; }
+    .library-item small { color: var(--muted); }
+    .library-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .library-actions button { min-height: 34px; padding: 5px 9px; border: 1px solid #cfe1d3; border-radius: 9px; color: var(--green-900); background: white; font-size: .77rem; font-weight: 700; }
+    .library-count, .library-help { margin: 6px 0; color: var(--muted); font-size: .8rem; }
+    .waiting-note { margin: 0 0 10px; padding: 9px 11px; border-radius: 11px; color: var(--green-900); background: var(--green-50); font-size: .84rem; }
     .primary-button {
       min-height: 44px; padding: 9px 13px; border: 0; border-radius: 12px;
       color: white; background: var(--green-800); font-weight: 800;
@@ -187,13 +204,14 @@
             <div class="week-dates" id="week-dates"></div>
           </div>
           <div class="progress-row">
-            <div><span class="progress-number" id="week-count">0</span><span class="progress-label"> / 30 goal plants</span></div>
+            <div><span class="progress-number" id="week-count">0</span><span class="progress-label"> / 30 qualifying plants</span></div>
             <strong id="week-percent" class="progress-label">0% of goal</strong>
           </div>
+          <p class="subtext"><strong id="week-logged-count">0 plants logged</strong> (distinct identities, including foods awaiting review or excluded from scoring)</p>
           <div class="progress-track" role="progressbar" id="week-progress" aria-label="Weekly plant diversity" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
             <div class="progress-fill" id="week-fill"></div>
           </div>
-          <div class="progress-caption"><span>Each plant counts once per week</span><span>Keep going beyond 30!</span></div>
+          <div class="progress-caption"><span>Each qualifying identity counts once per week</span><span>Keep going beyond 30!</span></div>
 
           <section class="week-collection" aria-labelledby="collection-title">
             <div class="collection-head">
@@ -231,6 +249,68 @@
             <span aria-hidden="true">🏅</span>
           </div>
           <div class="badge-list" id="badge-list"></div>
+        </section>
+
+        <section class="card" aria-labelledby="library-title">
+          <div class="card-head">
+            <div>
+              <h2 id="library-title">📚 My Plant Library</h2>
+              <p class="subtext">Recognised plants, foods waiting for review, aliases and varieties.</p>
+            </div>
+          </div>
+          <p class="waiting-note" id="waiting-count" hidden></p>
+          <label class="sr-only" for="library-search">Search foods</label>
+          <input class="library-search" id="library-search" type="search" placeholder="Search foods, groups or aliases">
+          <div class="library-section">
+            <h3>Awaiting classification</h3>
+            <div class="library-list" id="unclassified-list"></div>
+          </div>
+          <div class="library-section">
+            <h3>Recognised plants</h3>
+            <p class="library-count" id="recognised-count"></p>
+            <div class="library-list" id="recognised-list"></div>
+          </div>
+          <div class="library-section">
+            <h3>Manage foods, aliases and varieties</h3>
+            <form class="library-form" id="library-form">
+              <input id="food-id" type="hidden">
+              <label>Display name<input id="food-name" required maxlength="80"></label>
+              <label>Primary food group
+                <select id="food-group">
+                  <option value="unclassified">Unclassified</option>
+                  <option value="fruit">Fruit</option>
+                  <option value="vegetables">Vegetables</option>
+                  <option value="wholegrains">Wholegrains</option>
+                  <option value="legumes">Legumes</option>
+                  <option value="nuts-seeds">Nuts and seeds</option>
+                  <option value="herbs-spices">Herbs and spices</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label>Diversity status
+                <select id="food-status">
+                  <option value="unclassified">Unclassified</option>
+                  <option value="counts">Counts</option>
+                  <option value="excluded">Doesn't count</option>
+                </select>
+              </label>
+              <label>Parent plant (optional)<input id="food-parent" maxlength="80" placeholder="e.g. Bell pepper"></label>
+              <label>Variety or colour (optional)<input id="food-variety" maxlength="60" placeholder="e.g. Red"></label>
+              <label>Alternative names (comma-separated)<input id="food-aliases" maxlength="500" placeholder="e.g. Red capsicum"></label>
+              <label>Additional tags (comma-separated)<input id="food-tags" maxlength="500" placeholder="Descriptive only"></label>
+              <div class="library-actions">
+                <button class="primary-button" type="submit">Save food</button>
+                <button class="secondary-button" id="cancel-food-edit" type="button" hidden>Cancel edit</button>
+              </div>
+            </form>
+            <p class="library-help">Tags describe foods and never affect scoring. Counting rules are editable for each food. Classification is a game rule, not medical advice.</p>
+            <label class="library-form">Merge an identity (requires confirmation)
+              <select id="merge-source" aria-label="Food to merge"></select>
+              <select id="merge-target" aria-label="Identity to merge into"></select>
+              <button class="secondary-button" id="merge-button" type="button">Review and merge</button>
+            </label>
+          </div>
+          <p class="message" id="library-message" role="status" aria-live="polite"></p>
         </section>
       </main>
 
@@ -270,7 +350,7 @@
             <span aria-hidden="true">🌟</span>
           </div>
           <div class="stats-grid">
-            <div class="stat"><span class="stat-value" id="best-plants">0</span><span class="stat-label">unique plants in a week</span></div>
+            <div class="stat"><span class="stat-value" id="best-plants">0</span><span class="stat-label">qualifying plants in a week</span></div>
             <div class="stat"><span class="stat-value" id="best-groups">0</span><span class="stat-label">food groups in one day</span></div>
           </div>
         </section>
@@ -299,18 +379,66 @@
         </section>
       </aside>
     </div>
-    <footer>No account, tracking, or personal details. Just plants and your progress.</footer>
+    <footer>No account, tracking, or personal details. Just plants and your progress. Clearing browser data can erase locally saved progress; download a JSON backup to keep a copy.</footer>
   </div>
 
   <script>
     "use strict";
-    const STORAGE_KEY = "good-food-game.plant-tracker.v1";
+    const STORAGE_KEY = "good-food-game.plant-tracker.v2";
+    const LEGACY_STORAGE_KEY = "good-food-game.plant-tracker.v1";
     const GROUPS = [
       { id: "fruit", name: "Fruit", icon: "🍎" },
-      { id: "vegetable", name: "Vegetables", icon: "🥕" },
-      { id: "wholegrain", name: "Whole grains", icon: "🌾" },
-      { id: "pulse", name: "Beans, nuts & seeds", icon: "🫘" }
+      { id: "vegetables", name: "Vegetables", icon: "🥕" },
+      { id: "wholegrains", name: "Wholegrains", icon: "🌾" },
+      { id: "legumes", name: "Legumes", icon: "🫘" },
+      { id: "nuts-seeds", name: "Nuts and seeds", icon: "🥜" },
+      { id: "herbs-spices", name: "Herbs and spices", icon: "🌿" },
+      { id: "other", name: "Other", icon: "🌱" },
+      { id: "unclassified", name: "Unclassified", icon: "❔" }
     ];
+    const FOOD_GROUP_LABELS = Object.fromEntries(GROUPS.map(group => [group.id, group.name]));
+    const FOOD_NAMES = {
+      fruit: `apple apricot avocado banana blackberries blackcurrant blueberries cherries coconut cranberries dates dragon-fruit figs grapes grapefruit guava jackfruit kiwi lemon lime lychee mandarin mango mangosteen melon nectarines olives orange papaya passion-fruit peach pear persimmon pineapple plums pomegranate raspberries redcurrants strawberries tangerine watermelon whitecurrants prunes dried-apricot dried-fig dried-mango dried-cranberries goji-berries mulberries`,
+      vegetables: `artichoke asparagus aubergine beetroot broccoli brussels-sprouts butternut-squash cabbage carrot cauliflower celeriac celery chard collard-greens corn courgette cucumber daikon fennel garlic green-beans kale kohlrabi leek lettuce mushrooms okra onions pak-choi parsnip peas peppers potato pumpkin radicchio radish rocket spinach spring-onions squash sweet-potato tomato turnip watercress yam zucchini`,
+      wholegrains: `amaranth barley brown-rice buckwheat bulgur freekeh farro fonio millet oats oat-bran popcorn quinoa red-rice rye sorghum spelt teff whole-wheat wild-rice wholemeal-bread wholegrain-pasta wholegrain-couscous`,
+      legumes: `adzuki-beans black-beans black-eyed-peas butter-beans cannellini-beans chickpeas cranberry-beans edamame fava-beans kidney-beans lentils lima-beans lupin-beans mung-beans navy-beans pinto-beans pigeon-peas split-peas soybeans tempeh tofu miso green-lentils red-lentils yellow-lentils`,
+      "nuts-seeds": `almonds brazil-nuts cashews chestnuts chia-seeds flaxseed hazelnuts hemp-seeds macadamia-nuts peanuts pecans pine-nuts pistachios pumpkin-seeds sesame-seeds sunflower-seeds walnuts`,
+      "herbs-spices": `allspice basil bay-leaf black-pepper cardamom cayenne-pepper chives cinnamon cloves coriander cumin curry-leaves dill fennel-seeds fenugreek ginger lemongrass mace marjoram mint mustard-seeds nutmeg oregano paprika parsley rosemary saffron sage star-anise sumac thyme turmeric`,
+      other: `seaweed nori spirulina nutritional-yeast`
+    };
+    const FOOD_ALIASES = {
+      grapes: ["grape", "raisin", "raisins", "sultana", "sultanas", "dried grape"],
+      flaxseed: ["flax seed", "flax seeds", "flaxseeds", "linseed", "linseeds", "ground flaxseed", "ground flax seed", "ground linseed"],
+      chickpeas: ["chickpea", "garbanzo bean", "garbanzo beans", "gram flour"],
+      aubergine: ["eggplant"],
+      "brown-rice": ["brown rice"],
+      "sweet-potato": ["sweet potato"],
+      "black-beans": ["black bean"],
+      "red-pepper": ["red capsicum"],
+      "yellow-pepper": ["yellow capsicum"],
+      "green-pepper": ["green capsicum"],
+      "orange-pepper": ["orange capsicum"],
+      "white-rice": ["white basmati rice", "basmati rice"],
+      "white-potato": ["white potato"],
+      "iceberg-lettuce": ["iceberg lettuce"],
+      "romaine-lettuce": ["romaine", "cos lettuce"],
+      "little-gem-lettuce": ["little gem"],
+      "red-leaf-lettuce": ["red leaf lettuce"],
+      "chia-seeds": ["chia", "chia seed", "chia seeds", "ground chia"],
+      "sesame-seeds": ["sesame seed", "tahini", "tahin"],
+      coriander: ["cilantro"],
+      miso: [],
+      "red-cabbage": ["red cabbage"],
+      "white-cabbage": ["white cabbage"],
+      "savoy-cabbage": ["savoy cabbage"],
+      "red-pepper": ["red pepper", "red capsicum"],
+      "yellow-pepper": ["yellow pepper", "yellow capsicum"],
+      "green-pepper": ["green pepper", "green capsicum"],
+      "orange-pepper": ["orange pepper", "orange capsicum"],
+      "orange-carrot": ["orange carrot"],
+      "purple-carrot": ["purple carrot"],
+      "yellow-carrot": ["yellow carrot"]
+    };
     const LEGACY_PLANT_NAMES = {
       apple: "apple", banana: "banana", blueberries: "blueberries", grapes: "grapes",
       kiwi: "kiwi", orange: "orange", pear: "pear", strawberries: "strawberries",
@@ -322,46 +450,83 @@
       edamame: "edamame", "kidney-beans": "kidney beans", lentils: "lentils",
       peas: "peas", "pinto-beans": "pinto beans"
     };
-    const PLANT_ALIASES = new Map([
-      ["ground flaxseed", "flaxseed"], ["ground flax seed", "flaxseed"],
-      ["flax seed", "flaxseed"], ["flax seeds", "flaxseed"], ["flaxseeds", "flaxseed"],
-      ["linseed", "flaxseed"], ["linseeds", "flaxseed"], ["ground linseed", "flaxseed"],
-      ["chia seed", "chia"], ["chia seeds", "chia"], ["ground chia", "chia"],
-      ["walnut", "walnuts"], ["blueberry", "blueberries"],
-      ["strawberry", "strawberries"], ["blackberry", "blackberries"],
+    const LEGACY_ALIAS_NAMES = new Map([
+      ["ground flaxseed", "flaxseed"], ["ground flax seed", "flaxseed"], ["flax seed", "flaxseed"],
+      ["flax seeds", "flaxseed"], ["flaxseeds", "flaxseed"], ["linseed", "flaxseed"],
+      ["linseeds", "flaxseed"], ["ground linseed", "flaxseed"], ["chia", "chia"], ["chia seed", "chia"],
+      ["chia seeds", "chia"], ["ground chia", "chia"], ["walnut", "walnuts"],
+      ["blueberry", "blueberries"], ["strawberry", "strawberries"], ["blackberry", "blackberries"],
       ["raspberry", "raspberries"], ["chickpea", "chickpeas"], ["lentil", "lentils"],
       ["oatmeal", "oats"], ["rolled oats", "oats"], ["steel-cut oats", "oats"]
     ]);
-    const FOOD_GROUP_NAMES = {
-      fruit: [
-        "apple", "apricot", "avocado", "banana", "blackberries", "blueberries", "cherries",
-        "cranberries", "dates", "figs", "grapes", "grapefruit", "guava", "kiwi", "lemon",
-        "lime", "mango", "melon", "orange", "papaya", "peach", "pear", "pineapple", "plum",
-        "pomegranate", "raspberries", "strawberries", "watermelon"
-      ],
-      vegetable: [
-        "asparagus", "aubergine", "beetroot", "bell pepper", "broccoli", "cabbage", "carrot",
-        "cauliflower", "celery", "courgette", "cucumber", "eggplant", "garlic", "kale",
-        "leek", "lettuce", "mushroom", "onion", "parsnip", "pepper", "potato", "pumpkin",
-        "radish", "spinach", "squash", "sweet potato", "tomato", "turnip", "yam", "zucchini"
-      ],
-      wholegrain: [
-        "barley", "brown rice", "buckwheat", "bulgur", "corn", "farro", "millet", "oats",
-        "popcorn", "quinoa", "rye", "sorghum", "spelt", "teff", "whole wheat", "wild rice"
-      ],
-      pulse: [
-        "almonds", "black beans", "black-eyed peas", "brazil nuts", "broad beans", "cashews",
-        "chia", "chickpeas", "edamame", "fava beans", "flaxseed", "hazelnuts", "hemp seeds",
-        "kidney beans", "lentils", "macadamia nuts", "mung beans", "peanuts", "pecans", "peas",
-        "pinto beans", "pistachios", "pine nuts", "pumpkin seeds", "sesame", "soybeans",
-        "split peas", "sunflower seeds", "tempeh", "tofu", "walnuts"
-      ]
-    };
-    const FOOD_GROUP_LOOKUP = new Map(
-      Object.entries(FOOD_GROUP_NAMES).flatMap(([group, names]) =>
-        names.map(name => [name, group])
-      )
+    const slug = value => value.normalize("NFKC").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const BUILTIN_PLANTS = Object.entries(FOOD_NAMES).flatMap(([group, list]) =>
+      list.split(/\s+/).filter(Boolean).map(token => {
+        const name = token.replace(/-/g, " ");
+        const id = slug(name);
+        const excluded = ["white-rice", "white-potato", "iceberg-lettuce"].includes(id);
+        const record = {
+          id, name, group, parentId: "", variety: "", aliases: FOOD_ALIASES[id] || [],
+          status: excluded ? "excluded" : "counts", tags: [], source: "built-in"
+        };
+        if (group === "nuts-seeds" && ["flaxseed", "chia-seeds", "hemp-seeds", "pumpkin-seeds", "sesame-seeds", "sunflower-seeds"].includes(id)) {
+          record.aliases.push(id.replace(/-/g, " ").replace(/seeds$/, "seed"));
+        }
+        return record;
+      })
     );
+    const addVariety = (id, name, group, parentName, variety, aliases = [], status = "counts") => BUILTIN_PLANTS.push({
+      id, name, group, parentId: slug(parentName), variety, aliases, status, tags: [], source: "built-in"
+    });
+    for (const [colour, cap] of [["red", "Red"], ["yellow", "Yellow"], ["green", "Green"], ["orange", "Orange"]]) {
+      addVariety(`${colour}-pepper`, `${cap} pepper`, "vegetables", "bell pepper", cap, [`${colour} capsicum`]);
+    }
+    for (const [colour, cap] of [["red", "Red"], ["white", "White"], ["savoy", "Savoy"]]) {
+      addVariety(`${colour}-cabbage`, `${cap} cabbage`, "vegetables", "cabbage", cap);
+    }
+    for (const [colour, cap] of [["orange", "Orange"], ["purple", "Purple"], ["yellow", "Yellow"]]) {
+      addVariety(`${colour}-carrot`, `${cap} carrot`, "vegetables", "carrot", cap);
+    }
+    for (const [id, name, parent, variety] of [
+      ["romaine-lettuce", "Romaine lettuce", "lettuce", "Romaine"],
+      ["little-gem-lettuce", "Little Gem lettuce", "lettuce", "Little Gem"],
+      ["red-leaf-lettuce", "Red leaf lettuce", "lettuce", "Red leaf"],
+      ["iceberg-lettuce", "Iceberg lettuce", "lettuce", "Iceberg"],
+      ["white-rice", "White basmati rice", "rice", "White basmati"],
+      ["white-potato", "White potato", "potato", "White"]
+    ]) {
+      const existing = BUILTIN_PLANTS.find(food => food.id === id);
+      if (existing) {
+        existing.name = name;
+        existing.parentId = slug(parent);
+        existing.variety = variety;
+      } else {
+        addVariety(id, name, parent === "rice" ? "wholegrains" : "vegetables", parent, variety, [], ["white-rice", "white-potato", "iceberg-lettuce"].includes(id) ? "excluded" : "counts");
+      }
+    }
+    const misoFood = BUILTIN_PLANTS.find(food => food.id === "miso");
+    if (misoFood) {
+      misoFood.group = "unclassified";
+      misoFood.status = "unclassified";
+    }
+    for (const id of ["carrot", "cabbage", "lettuce", "peppers"]) {
+      const food = BUILTIN_PLANTS.find(item => item.id === id);
+      if (food) food.status = "unclassified";
+    }
+    BUILTIN_PLANTS.push({
+      id: "bell-pepper", name: "Bell pepper", group: "vegetables", parentId: "", variety: "",
+      aliases: [], status: "unclassified", tags: [], source: "built-in"
+    });
+    const builtinById = new Map(BUILTIN_PLANTS.map(food => [food.id, food]));
+    const aliasIndex = () => {
+      const records = getFoods();
+      const byName = new Map();
+      for (const food of records) {
+        byName.set(normalizeLogName(food.name), food);
+        for (const alias of food.aliases) byName.set(normalizeLogName(alias), food);
+      }
+      return { records, byName };
+    };
     const BADGES = [
       { id: "plants-10", title: "10 plants", detail: "Ten different plants in one week", icon: "🌱" },
       { id: "plants-20", title: "20 plants", detail: "Twenty different plants in one week", icon: "🌿" },
@@ -399,15 +564,21 @@
     }
 
     function blankState() {
-      return { version: 1, days: {} };
+      return { version: 2, days: {}, library: { customFoods: [], overrides: {} }, achievements: {} };
     }
 
-    function canonicalPlantName(value) {
+    function normalizeLogName(value) {
       if (typeof value !== "string") return "";
       const normalized = value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
       if (!normalized) return "";
-      const legacyName = LEGACY_PLANT_NAMES[normalized] || normalized;
-      return PLANT_ALIASES.get(legacyName) || legacyName;
+      return LEGACY_PLANT_NAMES[normalized] || normalized.replace(/-/g, " ");
+    }
+
+    function canonicalPlantName(value) {
+      const normalized = normalizeLogName(value);
+      if (LEGACY_ALIAS_NAMES.has(normalized)) return LEGACY_ALIAS_NAMES.get(normalized);
+      const record = findFood(normalized);
+      return record ? canonicalFoodId(record).replace(/-/g, " ") : normalized;
     }
 
     function parsePlantEntries(value) {
@@ -415,22 +586,103 @@
       return [...new Set(value.split(",").map(canonicalPlantName).filter(Boolean))];
     }
 
+    function parsePlantEntriesPreservingAliases(value) {
+      if (typeof value !== "string") return [];
+      return [...new Set(value.split(",").map(normalizeLogName).filter(Boolean))];
+    }
+
+    function validateFoodRecord(food) {
+      const groups = GROUPS.map(group => group.id);
+      if (!food || typeof food !== "object" || Array.isArray(food) ||
+          typeof food.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(food.id) ||
+          typeof food.name !== "string" || !food.name.trim() || food.name.length > 80 ||
+          !groups.includes(food.group) ||
+          !["counts", "excluded", "unclassified"].includes(food.status) ||
+          !Array.isArray(food.aliases) || food.aliases.length > 100 ||
+          !food.aliases.every(alias => typeof alias === "string" && alias.trim() && alias.length <= 80) ||
+          !Array.isArray(food.tags) || food.tags.length > 100 ||
+          !food.tags.every(tag => typeof tag === "string" && tag.trim() && tag.length <= 80) ||
+          typeof (food.parentId || "") !== "string" || (food.parentId || "").length > 80 ||
+          typeof (food.variety || "") !== "string" || (food.variety || "").length > 60 ||
+          typeof (food.aliasTo || "") !== "string") {
+        throw new Error("The backup contains an invalid food record.");
+      }
+      if (food.group === "unclassified" && food.status !== "unclassified") {
+        throw new Error("An unclassified food must have unclassified counting status.");
+      }
+      return {
+        id: food.id, name: food.name.trim(), group: food.group, parentId: food.parentId || "",
+        variety: food.variety || "", aliases: food.aliases.map(alias => alias.trim()),
+        status: food.status, tags: food.tags.map(tag => tag.trim()),
+        source: food.source === "built-in" ? "built-in" : "user-created",
+        ...(food.aliasTo ? { aliasTo: food.aliasTo } : {})
+      };
+    }
+
+    function getFoods(sourceState = state) {
+      const library = sourceState?.library || { customFoods: [], overrides: {} };
+      return [
+        ...BUILTIN_PLANTS.map(food => library.overrides?.[food.id] || food),
+        ...(library.customFoods || [])
+      ];
+    }
+
+    function findFood(value) {
+      const index = new Map();
+      const foods = getFoods();
+      for (const food of foods) index.set(normalizeLogName(food.name), food);
+      for (const food of foods) {
+        for (const alias of food.aliases || []) {
+          if (!index.has(normalizeLogName(alias))) index.set(normalizeLogName(alias), food);
+        }
+      }
+      const name = normalizeLogName(value);
+      if (index.has(name)) return index.get(name);
+      const prepared = name.replace(/^(?:(?:raw|roasted|chopped|sliced|cooked|fresh|steamed|grilled|baked|frozen)\s+)+/, "");
+      return index.get(prepared) || null;
+    }
+
+    function canonicalFoodId(food) {
+      return canonicalFoodRecord(food)?.id || "";
+    }
+
+    function canonicalFoodRecord(food, sourceState = state) {
+      if (!food) return null;
+      const all = new Map(getFoods(sourceState).map(record => [record.id, record]));
+      let current = food;
+      const seen = new Set();
+      while (current?.aliasTo && all.has(current.aliasTo) && !seen.has(current.id)) {
+        seen.add(current.id);
+        current = all.get(current.aliasTo);
+      }
+      return current || food;
+    }
+
     function foodGroupForPlant(name) {
-      return FOOD_GROUP_LOOKUP.get(canonicalPlantName(name)) || null;
+      const food = canonicalFoodRecord(findFood(name));
+      if (!food || food.group === "unclassified") return null;
+      if (food.group === "legumes" || food.group === "nuts-seeds") return "pulse";
+      if (food.group === "vegetables") return "vegetable";
+      if (food.group === "wholegrains") return "wholegrain";
+      return food.group;
     }
 
     function uniquePlantsForWeek(days, weekKey) {
       const plants = new Set();
       for (const [key, names] of Object.entries(days)) {
-        if (mondayKey(key) === weekKey) names.forEach(name => plants.add(canonicalPlantName(name)));
+        if (mondayKey(key) === weekKey) names.forEach(name => plants.add(canonicalFoodId(findFood(name)) || `unknown:${normalizeLogName(name)}`));
       }
       return plants;
     }
 
-    function normalizeState(value) {
+    function normalizeState(value, allowV1 = true) {
       if (!value || typeof value !== "object" || Array.isArray(value) || value.version !== 1 ||
           !value.days || typeof value.days !== "object" || Array.isArray(value.days)) {
-        throw new Error("This isn't a supported Good Food Game backup.");
+        if (!value || typeof value !== "object" || Array.isArray(value) || value.version !== 2 ||
+            !value.days || typeof value.days !== "object" || Array.isArray(value.days) ||
+            !value.library || typeof value.library !== "object") {
+          throw new Error("This isn't a supported Good Food Game backup.");
+        }
       }
       const days = {};
       for (const [key, plants] of Object.entries(value.days)) {
@@ -438,32 +690,187 @@
         const unique = new Set();
         for (const plant of plants) {
           if (typeof plant !== "string") throw new Error("The backup contains an invalid plant name.");
-          const name = canonicalPlantName(plant);
+          const name = normalizeLogName(plant);
           if (name) unique.add(name);
         }
         if (unique.size) days[key] = [...unique];
       }
-      return { version: 1, days };
+      if (value.version === 1) {
+        if (!allowV1) throw new Error("This Version 1 backup needs to be restored from the backup screen.");
+        const migrated = { version: 2, days, library: { customFoods: [], overrides: {} }, achievements: {} };
+        migrated.achievements = legacyAchievementDates(migrated);
+        return migrated;
+      }
+      const library = value.library;
+      if (!Array.isArray(library.customFoods) || !library.overrides || typeof library.overrides !== "object" || Array.isArray(library.overrides)) {
+        throw new Error("The backup contains an invalid plant library.");
+      }
+      let customFoods = library.customFoods.map(food => ({ ...validateFoodRecord(food), source: "user-created" }));
+      const customIds = new Set();
+      for (const food of customFoods) {
+        if (builtinById.has(food.id) || customIds.has(food.id)) throw new Error("The backup contains duplicate food identities.");
+        customIds.add(food.id);
+      }
+      const overrides = {};
+      for (const [id, food] of Object.entries(library.overrides)) {
+        if (id !== food.id || !builtinById.has(id)) throw new Error("The backup contains an invalid built-in food change.");
+        overrides[id] = { ...validateFoodRecord(food), source: "built-in" };
+      }
+      if (value.foodLibrary !== undefined) {
+        if (!Array.isArray(value.foodLibrary) || value.foodLibrary.length > 10000) {
+          throw new Error("The backup contains an invalid complete food library.");
+        }
+        const snapshot = value.foodLibrary.map(validateFoodRecord);
+        const snapshotById = new Map();
+        for (const food of snapshot) {
+          if (snapshotById.has(food.id)) throw new Error("The backup contains duplicate food identities.");
+          snapshotById.set(food.id, food);
+        }
+        for (const id of [...customFoods.map(food => food.id), ...Object.keys(overrides)]) {
+          if (!snapshotById.has(id)) throw new Error("The complete food library does not match the saved changes.");
+        }
+        for (const [id, food] of snapshotById) {
+          if (builtinById.has(id)) {
+            const builtIn = builtinById.get(id);
+            if (JSON.stringify({ ...food, source: "built-in" }) === JSON.stringify(builtIn)) delete overrides[id];
+            else overrides[id] = { ...food, source: "built-in" };
+          } else {
+            const userFood = { ...food, source: "user-created" };
+            const existing = customFoods.findIndex(item => item.id === id);
+            if (existing < 0) customFoods.push(userFood);
+            else customFoods[existing] = userFood;
+          }
+        }
+      }
+      const achievements = {};
+      if (value.achievements !== undefined && (!value.achievements || typeof value.achievements !== "object" || Array.isArray(value.achievements))) {
+        throw new Error("The backup contains invalid achievement data.");
+      }
+      if (value.achievements) {
+        for (const [id, date] of Object.entries(value.achievements)) {
+          if (!BADGES.some(badge => badge.id === id) || !parseDate(date)) throw new Error("The backup contains an invalid achievement.");
+          achievements[id] = date;
+        }
+      }
+      const allIds = new Set([...builtinById.keys(), ...customIds]);
+      for (const food of [...customFoods, ...Object.values(overrides)]) {
+        if (food.aliasTo && !allIds.has(food.aliasTo)) throw new Error("A food alias points to an identity that does not exist.");
+      }
+      const mergedFoods = [...BUILTIN_PLANTS.map(food => overrides[food.id] || food), ...customFoods];
+      for (const food of mergedFoods) {
+        const seen = new Set([food.id]);
+        let current = food;
+        while (current.aliasTo) {
+          if (seen.has(current.aliasTo)) throw new Error("The backup contains a food identity merge loop.");
+          seen.add(current.aliasTo);
+          current = mergedFoods.find(item => item.id === current.aliasTo);
+          if (!current) break;
+        }
+      }
+      if (value.app && value.app !== "The Good Food Game") throw new Error("This backup is from an unsupported app.");
+      if (value.weeklyHistory !== undefined) {
+        if (!value.weeklyHistory || typeof value.weeklyHistory !== "object" || Array.isArray(value.weeklyHistory)) {
+          throw new Error("The backup contains invalid weekly history.");
+        }
+        for (const [week, count] of Object.entries(value.weeklyHistory)) {
+          if (!parseDate(week) || mondayKey(week) !== week || !Number.isInteger(count) || count < 0) {
+            throw new Error("The backup contains invalid weekly history.");
+          }
+        }
+      }
+      if (value.streaks !== undefined && (!value.streaks || !Number.isInteger(value.streaks.best) || value.streaks.best < 0 ||
+          !value.streaks.reached || typeof value.streaks.reached !== "object" || Array.isArray(value.streaks.reached))) {
+        throw new Error("The backup contains invalid streak information.");
+      }
+      if (value.streaks?.reached) {
+        for (const [threshold, date] of Object.entries(value.streaks.reached)) {
+          if (!["3", "7"].includes(threshold) || !parseDate(date)) throw new Error("The backup contains invalid streak information.");
+        }
+      }
+      if (value.personalBests !== undefined && (!value.personalBests ||
+          !Number.isInteger(value.personalBests.qualifyingPlants) || value.personalBests.qualifyingPlants < 0 ||
+          !Number.isInteger(value.personalBests.foodGroups) || value.personalBests.foodGroups < 0)) {
+        throw new Error("The backup contains invalid personal bests.");
+      }
+      return { version: 2, days, library: { customFoods, overrides }, achievements };
+    }
+
+    function legacyAchievementDates(sourceState) {
+      const result = {};
+      const weeks = new Set(Object.keys(sourceState.days).map(mondayKey).filter(Boolean));
+      for (const week of weeks) {
+        const dates = Object.keys(sourceState.days).filter(key => mondayKey(key) === week).sort();
+        const plants = new Set();
+        for (const date of dates) {
+          for (const name of sourceState.days[date]) plants.add(normalizeLogName(name));
+          for (const target of [10, 20, 30]) {
+            if (plants.size >= target && !result[`plants-${target}`]) result[`plants-${target}`] = date;
+          }
+        }
+      }
+      const streaks = streakRecordsForState(sourceState);
+      if (streaks.reached[3]) result["streak-3"] = streaks.reached[3];
+      if (streaks.reached[7]) result["streak-7"] = streaks.reached[7];
+      const builtins = new Map();
+      for (const food of BUILTIN_PLANTS) {
+        builtins.set(normalizeLogName(food.name), food.group);
+        for (const alias of food.aliases) builtins.set(normalizeLogName(alias), food.group);
+      }
+      for (const date of Object.keys(sourceState.days).sort()) {
+        const groups = new Set(sourceState.days[date].map(name => {
+          const group = builtins.get(normalizeLogName(name));
+          return group === "nuts-seeds" || group === "legumes" ? "pulse"
+            : group === "wholegrains" ? "wholegrain"
+              : group === "vegetables" ? "vegetable"
+                : group === "fruit" ? "fruit" : "";
+        }).filter(Boolean));
+        if (groups.size >= 3) {
+          result["fibre-foundations"] = date;
+          break;
+        }
+      }
+      return result;
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? normalizeState(JSON.parse(raw)) : blankState();
+        if (raw) return normalizeState(JSON.parse(raw));
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!legacyRaw) return blankState();
+        const migrated = normalizeState(JSON.parse(legacyRaw), true);
+        ensureUnclassifiedFoods(migrated);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        return migrated;
       } catch (error) {
-        loadWarning = "Saved data could not be read. Export or restore a valid backup before continuing.";
+        loadWarning = "Saved data could not be read or migrated. The original data was left untouched; restore a valid backup before continuing.";
         return blankState();
       }
     }
 
     function saveState() {
       try {
+        state.achievements = { ...(state.achievements || {}), ...currentBadgeDates() };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         setMessage("save-message", "Saved on this device.", "success");
         loadWarning = "";
         return true;
       } catch (error) {
         setMessage("save-message", "Could not save in this browser. Your latest changes are only in this page.", "error");
+        return false;
+      }
+    }
+
+    function commitState(nextState) {
+      try {
+        nextState.achievements = { ...(nextState.achievements || {}), ...currentBadgeDates(nextState) };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        state = nextState;
+        loadWarning = "";
+        render();
+        return true;
+      } catch (error) {
+        setMessage("save-message", "Could not save this change. Your existing saved data has not been replaced.", "error");
         return false;
       }
     }
@@ -482,20 +889,89 @@
       return uniquePlantsForWeek(state.days, weekKey);
     }
 
+    function qualifyingPlantsForWeek(weekKey, sourceState = state) {
+      const plants = new Set();
+      for (const [key, names] of Object.entries(sourceState.days)) {
+        if (mondayKey(key) !== weekKey) continue;
+        for (const name of names) {
+          const food = canonicalFoodRecord(findFoodForState(name, sourceState), sourceState);
+          if (food?.status === "counts") plants.add(food.id);
+        }
+      }
+      return plants;
+    }
+
+    function findFoodForState(value, sourceState) {
+      const foods = getFoods(sourceState);
+      const index = new Map();
+      for (const food of foods) index.set(normalizeLogName(food.name), food);
+      for (const food of foods) for (const alias of food.aliases || []) {
+        if (!index.has(normalizeLogName(alias))) index.set(normalizeLogName(alias), food);
+      }
+      const name = normalizeLogName(value);
+      if (index.has(name)) return index.get(name);
+      const prepared = name.replace(/^(?:(?:raw|roasted|chopped|sliced|cooked|fresh|steamed|grilled|baked|frozen)\s+)+/, "");
+      return index.get(prepared) || null;
+    }
+
+    function ensureUnclassifiedFoods(sourceState) {
+      const foods = getFoods(sourceState);
+      const ids = new Set(foods.map(food => food.id));
+      for (const names of Object.values(sourceState.days)) for (const name of names) {
+        if (findFoodForState(name, sourceState)) continue;
+        let id = slug(name);
+        let suffix = 2;
+        while (ids.has(id)) id = `${slug(name)}-${suffix++}`;
+        ids.add(id);
+        sourceState.library.customFoods.push({
+          id, name: displayPlantName(name), group: "unclassified", parentId: "", variety: "",
+          aliases: [], status: "unclassified", tags: [], source: "user-created"
+        });
+      }
+    }
+
+    function canonicalFoodIdForState(food, sourceState) {
+      return canonicalFoodRecord(food, sourceState)?.id || "";
+    }
+
+    function fibreGroupForFood(food) {
+      return fibreGroupForFoodInState(food, state);
+    }
+
+    function fibreGroupForFoodInState(food, sourceState) {
+      food = canonicalFoodRecord(food, sourceState);
+      if (!food || food.status !== "counts") return "";
+      if (food.group === "wholegrains") return "wholegrains";
+      if (food.group === "legumes") return "legumes";
+      if (food.group === "nuts-seeds") return "nuts-seeds";
+      if (food.group === "fruit" || food.group === "vegetables") return "fruit-vegetables";
+      return "";
+    }
+
+    function foundationGroupCount(day, sourceState = state) {
+      return new Set((sourceState.days[day] || [])
+        .map(name => fibreGroupForFoodInState(findFoodForState(name, sourceState), sourceState))
+        .filter(Boolean)).size;
+    }
+
     function allWeekCounts() {
       const weeks = new Map();
       for (const key of Object.keys(state.days)) {
         const week = mondayKey(key);
-        if (week) weeks.set(week, weekPlantSet(week).size);
+        if (week) weeks.set(week, qualifyingPlantsForWeek(week).size);
       }
       return [...weeks.entries()];
     }
 
     function streakEndingAt(endKey) {
+      return streakEndingAtForState(endKey, state);
+    }
+
+    function streakEndingAtForState(endKey, sourceState) {
       let count = 0;
       let cursor = parseDate(endKey);
       if (!cursor) return 0;
-      while (state.days[dateKey(cursor)]?.length) {
+      while (sourceState.days[dateKey(cursor)]?.length) {
         count++;
         cursor.setDate(cursor.getDate() - 1);
       }
@@ -503,7 +979,11 @@
     }
 
     function streakRecords() {
-      const dates = Object.keys(state.days).filter(key => state.days[key]?.length).sort();
+      return streakRecordsForState(state);
+    }
+
+    function streakRecordsForState(sourceState) {
+      const dates = Object.keys(sourceState.days).filter(key => sourceState.days[key]?.length).sort();
       let best = 0;
       let run = 0;
       let previous = null;
@@ -526,35 +1006,61 @@
 
     function foundationDate() {
       for (const key of Object.keys(state.days).sort()) {
-        const groups = new Set((state.days[key] || []).map(foodGroupForPlant).filter(Boolean));
-        if (groups.size >= 3) return key;
+        if (foundationGroupCount(key) >= 3) return key;
       }
       return "";
     }
 
     function milestoneDate(weekKey, target) {
-      const weekDates = Object.keys(state.days).filter(key => mondayKey(key) === weekKey).sort();
+      return milestoneDateForState(weekKey, target, state);
+    }
+
+    function milestoneDateForState(weekKey, target, sourceState) {
+      const weekDates = Object.keys(sourceState.days).filter(key => mondayKey(key) === weekKey).sort();
       const collected = new Set();
       for (const key of weekDates) {
-        (state.days[key] || []).forEach(id => collected.add(id));
+        for (const name of sourceState.days[key] || []) {
+          const food = findFoodForState(name, sourceState);
+          if (food?.status === "counts") collected.add(canonicalFoodIdForState(food, sourceState));
+        }
         if (collected.size >= target) return key;
       }
       return "";
     }
 
-    function earnedBadges() {
+    function allWeekCountsForState(sourceState) {
+      const weeks = new Set(Object.keys(sourceState.days).map(mondayKey).filter(Boolean));
+      return [...weeks].map(week => [week, qualifyingPlantsForWeek(week, sourceState).size]);
+    }
+
+    function createBackupSnapshot(sourceState = state) {
+      const weeklyHistory = Object.fromEntries(allWeekCountsForState(sourceState));
+      const bestGroups = Math.max(0, ...Object.values(sourceState.days).map(names =>
+        new Set(names.map(name => canonicalFoodRecord(findFoodForState(name, sourceState), sourceState)?.group)
+          .filter(group => group && group !== "unclassified")).size
+      ));
+      const streaks = streakRecordsForState(sourceState);
+      return {
+        app: "The Good Food Game", ...cloneState(sourceState), foodLibrary: getFoods(sourceState).map(food => ({ ...food })),
+        weeklyHistory, streaks,
+        personalBests: { qualifyingPlants: Math.max(0, ...Object.values(weeklyHistory)), foodGroups: bestGroups },
+        exportedAt: new Date().toISOString()
+      };
+    }
+
+    function currentBadgeDates(sourceState = state) {
       const result = {};
-      for (const [week, count] of allWeekCounts()) {
+      for (const [week, count] of allWeekCountsForState(sourceState)) {
         for (const target of [10, 20, 30]) {
           const id = `plants-${target}`;
-          const date = count >= target ? milestoneDate(week, target) : "";
+          const date = count >= target ? milestoneDateForState(week, target, sourceState) : "";
           if (date && (!result[id] || date < result[id])) result[id] = date;
         }
       }
-      const streaks = streakRecords();
+      const streaks = streakRecordsForState(sourceState);
       if (streaks.reached[3]) result["streak-3"] = streaks.reached[3];
       if (streaks.reached[7]) result["streak-7"] = streaks.reached[7];
-      const foundation = foundationDate();
+      const foundation = Object.keys(sourceState.days).sort().find(key => foundationGroupCount(key, sourceState) >= 3) || "";
       if (foundation) result["fibre-foundations"] = foundation;
       return result;
     }
@@ -574,14 +1080,167 @@
       return name.split(" ").map(word => word ? word[0].toLocaleUpperCase() + word.slice(1) : "").join(" ");
     }
 
+    function cloneState(sourceState = state) {
+      return JSON.parse(JSON.stringify(sourceState));
+    }
+
+    function loggedUnclassifiedIds() {
+      const ids = new Set();
+      for (const names of Object.values(state.days)) for (const name of names) {
+        const food = findFood(name);
+        if (food?.status === "unclassified") ids.add(canonicalFoodId(food));
+      }
+      return ids;
+    }
+
+    function renderLibrary() {
+      if (!byId("unclassified-list")) return;
+      const foods = getFoods().slice().sort((a, b) => a.name.localeCompare(b.name));
+      const query = normalizeLogName(byId("library-search").value);
+      const matches = food => !query || [food.name, FOOD_GROUP_LABELS[food.group], food.variety, ...food.aliases, ...food.tags]
+        .join(" ").toLowerCase().includes(query);
+      const unclassified = foods.filter(food => food.status === "unclassified" && matches(food));
+      const recognised = foods.filter(food => food.status !== "unclassified" && matches(food));
+      const loggedWaiting = loggedUnclassifiedIds().size;
+      byId("waiting-count").hidden = !loggedWaiting;
+      byId("waiting-count").textContent = `🌱 ${loggedWaiting} ${loggedWaiting === 1 ? "plant" : "plants"} waiting for classification`;
+      byId("recognised-count").textContent = `${recognised.length} recognised foods in this view`;
+      const itemMarkup = food => {
+        const parent = foods.find(item => item.id === food.parentId)?.name || food.parentId;
+        const details = [
+          FOOD_GROUP_LABELS[food.group] || "Unclassified",
+          food.status === "counts" ? "Counts" : food.status === "excluded" ? "Doesn't count" : "Unclassified",
+          food.source === "built-in" ? (state.library.overrides[food.id] ? "Built-in · your changes" : "Built-in") : "User-created",
+          food.parentId ? `Parent: ${parent}` : "",
+          food.variety ? `Variety: ${food.variety}` : "",
+          food.aliases.length ? `Also: ${food.aliases.join(", ")}` : "",
+          food.tags.length ? `Tags: ${food.tags.join(", ")}` : ""
+        ].filter(Boolean).join(" · ");
+        return `<div class="library-item"><p><strong>${escapeHTML(food.name)}</strong><br><small>${escapeHTML(details)}</small></p><div class="library-actions"><button type="button" data-edit-food="${escapeHTML(food.id)}">Edit</button></div></div>`;
+      };
+      byId("unclassified-list").innerHTML = unclassified.length ? unclassified.map(itemMarkup).join("") : "<p class=\"empty-collection\">Nothing waiting here.</p>";
+      byId("recognised-list").innerHTML = recognised.length ? recognised.map(itemMarkup).join("") : "<p class=\"empty-collection\">No recognised foods match.</p>";
+      const options = foods.map(food => `<option value="${escapeHTML(food.id)}">${escapeHTML(food.name)}</option>`).join("");
+      byId("merge-source").innerHTML = options;
+      byId("merge-target").innerHTML = options;
+    }
+
+    function editFood(id) {
+      const food = getFoods().find(record => record.id === id);
+      if (!food) return;
+      byId("food-id").value = food.id;
+      byId("food-name").value = food.name;
+      byId("food-group").value = food.group;
+      byId("food-status").value = food.status;
+      byId("food-parent").value = getFoods().find(record => record.id === food.parentId)?.name || food.parentId;
+      byId("food-variety").value = food.variety;
+      byId("food-aliases").value = food.aliases.join(", ");
+      byId("food-tags").value = food.tags.join(", ");
+      byId("cancel-food-edit").hidden = false;
+      byId("food-name").focus();
+    }
+
+    function saveFoodForm(event) {
+      event.preventDefault();
+      const name = byId("food-name").value.trim();
+      const editingId = byId("food-id").value;
+      if (!name) {
+        setMessage("library-message", "Enter a display name for this food.", "error");
+        return;
+      }
+      const nextState = cloneState();
+      const original = editingId && getFoods(nextState).find(food => food.id === editingId);
+      let id = editingId || slug(name);
+      if (!editingId) {
+        const used = new Set(getFoods(nextState).map(food => food.id));
+        let suffix = 2;
+        while (used.has(id)) id = `${slug(name)}-${suffix++}`;
+      }
+      const aliases = byId("food-aliases").value.split(",").map(value => value.trim()).filter(Boolean);
+      if (original && normalizeLogName(original.name) !== normalizeLogName(name)) aliases.push(original.name);
+      const parentText = byId("food-parent").value.trim();
+      const parent = getFoods(nextState).find(food => normalizeLogName(food.name) === normalizeLogName(parentText));
+      const group = byId("food-group").value;
+      const status = group === "unclassified" ? "unclassified" : byId("food-status").value;
+      const food = {
+        id, name, group, parentId: parent?.id || (parentText ? slug(parentText) : ""),
+        variety: byId("food-variety").value.trim(), aliases: [...new Set(aliases)],
+        status, tags: byId("food-tags").value.split(",").map(value => value.trim()).filter(Boolean),
+        source: original?.source === "built-in" ? "built-in" : "user-created",
+        ...(original?.aliasTo ? { aliasTo: original.aliasTo } : {})
+      };
+      try {
+        validateFoodRecord(food);
+        const existingFoods = getFoods(nextState);
+        const collision = existingFoods.find(other => other.id !== id &&
+          (normalizeLogName(other.name) === normalizeLogName(name) ||
+            other.aliases.some(alias => normalizeLogName(alias) === normalizeLogName(name))));
+        if (collision) throw new Error(`“${collision.name}” already exists; edit that food or add this as an alias.`);
+        for (const alias of food.aliases) {
+          const owner = existingFoods.find(other => other.id !== id &&
+            (normalizeLogName(other.name) === normalizeLogName(alias) ||
+              other.aliases.some(existingAlias => normalizeLogName(existingAlias) === normalizeLogName(alias))));
+          if (owner) throw new Error(`“${alias}” already refers to ${owner.name}; resolve that identity before saving.`);
+        }
+        if (food.source === "built-in") nextState.library.overrides[id] = food;
+        else {
+          const index = nextState.library.customFoods.findIndex(item => item.id === id);
+          if (index < 0) nextState.library.customFoods.push(food);
+          else nextState.library.customFoods[index] = food;
+        }
+        ensureUnclassifiedFoods(nextState);
+        if (commitState(nextState)) {
+          byId("library-form").reset();
+          byId("food-id").value = "";
+          byId("cancel-food-edit").hidden = true;
+          setMessage("library-message", "Food classification saved on this device. Existing logs now use the updated rules.", "success");
+        }
+      } catch (error) {
+        setMessage("library-message", `Food not saved: ${error.message}`, "error");
+      }
+    }
+
+    function mergeFoodIdentities() {
+      const sourceId = byId("merge-source").value;
+      const targetId = byId("merge-target").value;
+      const source = getFoods().find(food => food.id === sourceId);
+      const target = getFoods().find(food => food.id === targetId);
+      if (!source || !target || source.id === target.id || canonicalFoodId(target) === source.id) {
+        setMessage("library-message", "Choose two different identities without a merge loop.", "error");
+        return;
+      }
+      if (!window.confirm(`Merge ${source.name} into ${target.name}? Original log entries stay unchanged, but historical weekly qualifying totals and personal bests may decrease because these foods will count as one identity.`)) return;
+      const nextState = cloneState();
+      const changed = { ...source, aliasTo: target.id, source: source.source };
+      if (source.source === "built-in") nextState.library.overrides[source.id] = changed;
+      else {
+        const index = nextState.library.customFoods.findIndex(food => food.id === source.id);
+        nextState.library.customFoods[index] = changed;
+      }
+      if (commitState(nextState)) setMessage("library-message", `${source.name} now shares ${target.name}'s diversity identity. Historical scores were recalculated.`, "success");
+    }
+
+    function foodNamesForWeek(weekKey) {
+      const byIdentity = new Map();
+      for (const [key, names] of Object.entries(state.days)) {
+        if (mondayKey(key) !== weekKey) continue;
+        for (const name of names) {
+          const food = findFood(name);
+          const identity = canonicalFoodId(food) || `unknown:${normalizeLogName(name)}`;
+          byIdentity.set(identity, food?.name || displayPlantName(name));
+        }
+      }
+      return [...byIdentity.values()].sort((a, b) => a.localeCompare(b));
+    }
+
     function renderPlants() {
-      const weekPlants = [...weekPlantSet(mondayKey(todayKey))].sort();
+      const weekPlants = foodNamesForWeek(mondayKey(todayKey));
       byId("week-list-count").textContent = `${weekPlants.length} ${weekPlants.length === 1 ? "plant" : "plants"}`;
       byId("week-plants").innerHTML = weekPlants
         .map(name => `<li class="plant-chip">${escapeHTML(displayPlantName(name))}</li>`).join("");
       byId("week-empty").hidden = weekPlants.length > 0;
 
-      const dayPlants = [...plantsForDay(selectedDate)].sort();
+      const dayPlants = [...plantsForDay(selectedDate)].map(name => findFood(name)?.name || displayPlantName(name)).sort();
       byId("day-plants").innerHTML = dayPlants
         .map(name => `<li class="plant-chip">${escapeHTML(displayPlantName(name))}</li>`).join("");
     }
@@ -591,7 +1250,8 @@
       const date = parseDate(week);
       const sunday = new Date(date);
       sunday.setDate(sunday.getDate() + 6);
-      const count = weekPlantSet(week).size;
+      const count = qualifyingPlantsForWeek(week).size;
+      byId("week-logged-count").textContent = `${weekPlantSet(week).size} ${weekPlantSet(week).size === 1 ? "plant" : "plants"} logged`;
       const percent = Math.round((count / 30) * 100);
       byId("week-dates").textContent = `${localDateLabel(week, { month: "short", day: "numeric" })} – ${localDateLabel(dateKey(sunday), { month: "short", day: "numeric" })}`;
       byId("week-count").textContent = count;
@@ -614,20 +1274,26 @@
 
     function renderFoodGroups() {
       const selected = plantsForDay(selectedDate);
-      const dayGroups = new Set([...selected].map(foodGroupForPlant).filter(Boolean));
+      const foods = new Map();
+      for (const name of selected) {
+        const food = canonicalFoodRecord(findFood(name));
+        if (food && food.group !== "unclassified") foods.set(food.id, food);
+      }
+      const knownFoods = [...foods.values()];
       byId("group-date").textContent = selectedDate === todayKey ? "Today's choices" : localDateLabel(selectedDate);
-      byId("group-progress").innerHTML = GROUPS.map(group => {
-        const count = [...selected].filter(name => foodGroupForPlant(name) === group.id).length;
+      byId("group-progress").innerHTML = GROUPS.filter(group => group.id !== "unclassified").map(group => {
+        const count = knownFoods.filter(food => food.group === group.id).length;
         return `<div class="group-line"><span>${group.icon} ${group.name}</span><strong>${count} ${count === 1 ? "plant" : "plants"}</strong><div class="mini-track"><div class="mini-fill" style="width:${count ? 100 : 0}%"></div></div></div>`;
       }).join("");
-      const unlocked = dayGroups.size >= 3;
+      const fibreGroups = foundationGroupCount(selectedDate);
+      const unlocked = fibreGroups >= 3;
       byId("foundation-note").innerHTML = unlocked
-        ? `<strong>🏅 Fibre Foundations earned!</strong><br>Three of four food groups logged on ${localDateLabel(selectedDate)}.`
-        : `<strong>Fibre Foundations</strong><br>${dayGroups.size} of 4 groups logged — add recognized plants from ${3 - dayGroups.size} more ${dayGroups.size === 2 ? "group" : "groups"} to earn this badge. Unrecognized names still count toward diversity.`;
+        ? `<strong>🏅 Fibre Foundations earned!</strong><br>Three of four recognised food groups logged on ${localDateLabel(selectedDate)}.`
+        : `<strong>Fibre Foundations</strong><br>${fibreGroups} of 4 groups logged — add recognised plants from ${3 - fibreGroups} more ${fibreGroups === 2 ? "group" : "groups"} to earn this badge. Unknown foods count only after classification.`;
     }
 
     function renderBadges() {
-      const earned = earnedBadges();
+      const earned = { ...(state.achievements || {}), ...currentBadgeDates() };
       byId("badge-list").innerHTML = BADGES.map(badge => {
         const date = earned[badge.id];
         return `<div class="badge${date ? " unlocked" : ""}" ${date ? `title="Earned ${localDateLabel(date)}"` : ""}>
@@ -639,7 +1305,7 @@
 
     function renderRecords() {
       const counts = allWeekCounts().map(([, count]) => count);
-      const dailyGroups = Object.values(state.days).map(names => new Set(names.map(foodGroupForPlant).filter(Boolean)).size);
+      const dailyGroups = Object.values(state.days).map(names => new Set(names.map(name => findFood(name)?.group).filter(group => group && group !== "unclassified")).size);
       byId("best-plants").textContent = Math.max(0, ...counts);
       byId("best-groups").textContent = Math.max(0, ...dailyGroups);
     }
@@ -649,7 +1315,10 @@
       const date = new Date();
       for (let offset = 0; offset < 7; offset++) {
         const key = dateKey(date);
-        const count = new Set(state.days[key] || []).size;
+        const count = new Set((state.days[key] || []).map(name => {
+          const food = findFood(name);
+          return canonicalFoodId(food) || `unknown:${normalizeLogName(name)}`;
+        })).size;
         rows.push(`<div class="recent-item"><span>${localDateLabel(key)}</span><strong>${count ? `${count} ${count === 1 ? "plant" : "plants"}` : "—"}</strong></div>`);
         date.setDate(date.getDate() - 1);
       }
@@ -666,30 +1335,45 @@
       renderBadges();
       renderRecords();
       renderRecent();
+      renderLibrary();
       if (loadWarning) setMessage("save-message", loadWarning, "error");
     }
 
     function addPlants(value) {
-      const incoming = parsePlantEntries(value);
+      const incoming = parsePlantEntriesPreservingAliases(value);
       if (!incoming.length) {
         setMessage("save-message", "Enter one or more plant names, separated by commas.", "error");
         return;
       }
-      const selected = plantsForDay(selectedDate);
+      const selected = new Set(state.days[selectedDate] || []);
       const added = incoming.filter(name => !selected.has(name));
       if (!added.length) {
         byId("plant-entry").value = "";
         setMessage("save-message", "Those plants are already logged for this day.", "");
         return;
       }
-      added.forEach(name => selected.add(name));
-      state.days[selectedDate] = [...selected].sort();
-      const saved = saveState();
-      render();
+      const nextState = cloneState();
+      const nextDay = new Set(nextState.days[selectedDate] || []);
+      for (const name of added) {
+        if (!findFoodForState(name, nextState)) {
+          let id = slug(name);
+          const used = new Set(getFoods(nextState).map(food => food.id));
+          let suffix = 2;
+          while (used.has(id)) id = `${slug(name)}-${suffix++}`;
+          nextState.library.customFoods.push({
+            id, name: displayPlantName(name), group: "unclassified", parentId: "", variety: "",
+            aliases: [], status: "unclassified", tags: [], source: "user-created"
+          });
+        }
+        nextDay.add(name);
+      }
+      nextState.days[selectedDate] = [...nextDay].sort();
+      const saved = commitState(nextState);
       byId("plant-entry").value = "";
       if (saved) {
         const duplicates = incoming.length - added.length;
-        setMessage("save-message", `Added ${added.length} ${added.length === 1 ? "plant" : "plants"}${duplicates ? `; skipped ${duplicates} duplicate${duplicates === 1 ? "" : "s"}` : ""}. Saved on this device.`, "success");
+        const waiting = added.filter(name => findFood(name)?.status === "unclassified").length;
+        setMessage("save-message", `Added ${added.length} ${added.length === 1 ? "plant" : "plants"}${duplicates ? `; skipped ${duplicates} duplicate${duplicates === 1 ? "" : "s"}` : ""}${waiting ? `. ${waiting} ${waiting === 1 ? "plant is" : "plants are"} waiting for classification in My Plant Library` : ""}. Saved on this device.`, "success");
       }
     }
 
@@ -715,8 +1399,25 @@
         render();
       });
 
+      byId("library-form").addEventListener("submit", saveFoodForm);
+      byId("cancel-food-edit").addEventListener("click", () => {
+        byId("library-form").reset();
+        byId("food-id").value = "";
+        byId("cancel-food-edit").hidden = true;
+      });
+      byId("library-search").addEventListener("input", renderLibrary);
+      byId("unclassified-list").addEventListener("click", event => {
+        const button = event.target.closest("[data-edit-food]");
+        if (button) editFood(button.dataset.editFood);
+      });
+      byId("recognised-list").addEventListener("click", event => {
+        const button = event.target.closest("[data-edit-food]");
+        if (button) editFood(button.dataset.editFood);
+      });
+      byId("merge-button").addEventListener("click", mergeFoodIdentities);
+
       byId("export-button").addEventListener("click", () => {
-        const backup = { app: "The Good Food Game", version: 1, days: state.days };
+        const backup = { version: 2, ...createBackupSnapshot() };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -733,12 +1434,38 @@
         const file = event.target.files?.[0];
         if (!file) return;
         try {
-          const imported = normalizeState(JSON.parse(await file.text()));
-          if (!window.confirm("Restore this backup? It will replace the progress saved in this browser.")) return;
-          state = imported;
-          selectedDate = todayKey;
-          saveState();
-          render();
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || ![1, 2].includes(parsed.version)) throw new Error("This backup format version is not supported.");
+          const imported = normalizeState(parsed, true);
+          ensureUnclassifiedFoods(imported);
+          const foodCount = imported.library.customFoods.length + Object.keys(imported.library.overrides).length;
+          const logCount = Object.values(imported.days).reduce((total, names) => total + names.length, 0);
+          if (!window.confirm(`Restore ${logCount} logged plant entries across ${Object.keys(imported.days).length} days, plus ${foodCount} custom or modified foods and saved achievements? This replaces the current Version 2 data in this browser. The existing data will remain in place unless the validated restore saves successfully.`)) return;
+          const recoverableCopy = localStorage.getItem(STORAGE_KEY);
+          const previousState = state;
+          const previousDate = selectedDate;
+          imported.achievements = { ...(imported.achievements || {}), ...currentBadgeDates(imported) };
+          let restoreWritten = false;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+            restoreWritten = true;
+            state = imported;
+            selectedDate = todayKey;
+            render();
+          } catch (error) {
+            state = previousState;
+            selectedDate = previousDate;
+            if (restoreWritten) {
+              try {
+                if (recoverableCopy === null) localStorage.removeItem(STORAGE_KEY);
+                else localStorage.setItem(STORAGE_KEY, recoverableCopy);
+              } catch (recoveryError) {
+                throw new Error(`Restore failed, and the saved data copy could not be put back: ${recoveryError.message}`);
+              }
+              render();
+            }
+            throw error;
+          }
           setMessage("backup-message", "Backup restored.", "success");
         } catch (error) {
           setMessage("backup-message", `Backup not restored: ${error.message || "The file could not be read."}`, "error");
@@ -751,7 +1478,13 @@
     }
 
     if (typeof module !== "undefined" && module.exports) {
-      module.exports = { canonicalPlantName, parsePlantEntries, foodGroupForPlant, mondayKey, uniquePlantsForWeek, normalizeState };
+      module.exports = {
+        STORAGE_KEY, LEGACY_STORAGE_KEY, BUILTIN_PLANTS, canonicalPlantName, normalizeLogName,
+        parsePlantEntries, parsePlantEntriesPreservingAliases, foodGroupForPlant, mondayKey,
+        uniquePlantsForWeek, qualifyingPlantsForWeek, foundationGroupCount, currentBadgeDates,
+        getFoods, findFood, findFoodForState, normalizeState, ensureUnclassifiedFoods, legacyAchievementDates,
+        createBackupSnapshot, loadState, state
+      };
     }
   </script>
 </body>
