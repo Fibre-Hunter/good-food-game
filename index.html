@@ -48,23 +48,40 @@
     .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 15px; background: var(--green-800); color: white; font-size: 1.4rem; }
     .privacy-note { color: var(--muted); font-size: .82rem; text-align: right; }
     .hero {
-      position: relative;
-      overflow: hidden;
       display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 18px;
-      padding: clamp(24px, 5vw, 44px);
-      border-radius: 28px;
-      background: var(--green-950);
-      color: white;
+      gap: 15px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
       box-shadow: var(--shadow);
     }
-    .hero::after { content: "✿"; position: absolute; right: 12%; bottom: -94px; color: rgb(255 255 255 / 6%); font-size: 17rem; line-height: 1; pointer-events: none; }
-    .eyebrow { margin: 0 0 8px; color: #bfe5cb; font-size: .76rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { margin: 0; max-width: 670px; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.04; letter-spacing: -.055em; }
-    .hero p:not(.eyebrow) { max-width: 570px; margin: 14px 0 0; color: #deeee2; }
-    .hero-art { z-index: 1; padding: 8px; font-size: clamp(3rem, 8vw, 5.8rem); transform: rotate(-8deg); }
+    h1 { margin: 0; color: var(--green-950); font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -.04em; }
+    .dashboard-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .dashboard-stat { min-width: 0; padding: 11px 13px; border-radius: 14px; background: var(--green-50); }
+    .dashboard-stat strong { display: block; color: var(--green-950); font-size: 1.45rem; line-height: 1.2; }
+    .dashboard-stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .badge-preview { display: flex; flex-wrap: wrap; gap: 7px; min-height: 30px; }
+    .badge-preview-item { padding: 4px 9px; border: 1px solid #e9d88f; border-radius: 99px; background: #fff7d6; color: #5d4b1c; font-size: .78rem; font-weight: 750; }
+    .garden { display: flex; align-items: center; gap: 12px; padding: 10px 13px; border: 1px solid #d4e8d8; border-radius: 14px; background: linear-gradient(110deg, #f3f8f3, #fffdf7); }
+    .garden-art { font-size: 1.9rem; line-height: 1; }
+    .garden p { margin: 0; color: var(--green-900); font-size: .84rem; font-weight: 750; }
+    .garden small { display: block; color: var(--muted); font-weight: 500; }
+    .classification-shortcut { justify-self: start; padding: 8px 11px; border: 1px solid #cfe1d3; border-radius: 11px; color: var(--green-900); background: var(--green-50); font-weight: 750; text-align: left; }
+    .classification-view { margin-top: 16px; }
+    .classification-item { display: grid; grid-template-columns: minmax(120px, 1fr) 1fr 1fr auto; align-items: end; gap: 9px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .classification-item strong { align-self: center; color: var(--green-950); }
+    .classification-item label { display: grid; gap: 4px; color: var(--muted); font-size: .76rem; }
+    .classification-item select { min-height: 38px; padding: 6px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: white; }
+    .classification-item button { min-height: 38px; padding: 6px 10px; border: 0; border-radius: 9px; color: white; background: var(--green-800); font-weight: 750; }
+    .badge-celebration { margin: 0; padding: 9px 12px; border-radius: 12px; color: #5d4b1c; background: #fff7d6; font-weight: 750; }
+    .badge.locked { background: #fafcf9; }
+    .badge.locked .badge-title { color: #65756c; }
+    .badge.locked .badge-detail { color: #818d85; }
+    .badge.unlocked { border-color: #e9d88f; background: linear-gradient(120deg, #fff7d6, #f2faef); box-shadow: 0 3px 10px rgb(87 112 57 / 9%); }
+    .badge.unlocked .badge-icon { background: #ffedac; transform: scale(1.05); }
+    details.library-details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+    details.library-details > summary { color: var(--green-900); font-weight: 800; cursor: pointer; }
     .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .9fr); gap: 18px; margin-top: 20px; align-items: start; }
     .main-column, .side-column { display: grid; gap: 18px; }
     .card { padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: white; box-shadow: var(--shadow); }
@@ -151,6 +168,10 @@
       color: white; background: var(--green-800); font-weight: 800;
     }
     .primary-button:hover { background: var(--green-900); }
+    .primary-button:disabled, .secondary-button:disabled { cursor: not-allowed; opacity: .5; }
+    .food-save-indicator { min-height: 0; margin: 0; font-size: .85rem; font-weight: 800; }
+    .food-save-indicator.success { color: var(--green-800); }
+    .food-save-indicator.error { color: #a02e2e; }
     .restore-label { display: block; }
     .restore-label input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
     footer { margin-top: 22px; color: var(--muted); font-size: .8rem; text-align: center; }
@@ -160,15 +181,15 @@
       .shell { width: min(100% - 22px, 600px); padding-top: 14px; }
       .layout { grid-template-columns: 1fr; gap: 13px; margin-top: 13px; }
       .main-column, .side-column { gap: 13px; }
-      .hero { grid-template-columns: 1fr auto; padding: 25px 21px; border-radius: 22px; }
-      .hero-art { font-size: 3.2rem; }
+      .hero { padding: 15px; }
+      .classification-item { grid-template-columns: 1fr 1fr; }
+      .classification-item strong { grid-column: 1 / -1; }
       .card { padding: 18px; border-radius: 18px; }
       .week-dates { max-width: 116px; }
     }
     @media (max-width: 390px) {
       .topbar { align-items: flex-start; }
       .privacy-note { max-width: 112px; font-size: .72rem; }
-      .hero-art { display: none; }
       .badge-list { grid-template-columns: 1fr; }
       .card-head { align-items: flex-start; }
     }
@@ -184,16 +205,34 @@
       <div class="privacy-note">Your food log stays on this device.</div>
     </header>
 
-    <section class="hero" aria-labelledby="page-title">
-      <div>
-        <p class="eyebrow">A little variety, every week</p>
-        <h1 id="page-title">Eat the rainbow.<br>Grow your good food streak.</h1>
-        <p>Log the plants you eat, discover more variety, and celebrate the small wins. Your weekly goal starts fresh every Monday.</p>
+    <section class="hero" id="dashboard" aria-labelledby="page-title">
+      <h1 id="page-title" tabindex="-1">Your garden at a glance</h1>
+      <div class="dashboard-stats" aria-label="Your current progress">
+        <div class="dashboard-stat"><strong id="dashboard-week-count">0</strong><span>qualifying plants this week</span></div>
+        <div class="dashboard-stat"><strong id="dashboard-streak">0</strong><span>day streak</span></div>
+        <div class="dashboard-stat"><strong id="dashboard-badge-count">0</strong><span>badges earned</span></div>
       </div>
-      <div class="hero-art" aria-hidden="true">🥬</div>
+      <div class="garden" id="garden" role="img" aria-label="Your garden is just starting">
+        <span class="garden-art" id="garden-art" aria-hidden="true">🪴</span>
+        <p id="garden-stage">Your garden is just starting.<small>At 5, 10, 20 and 30 qualifying plants, new growth appears.</small></p>
+      </div>
+      <div class="badge-preview" id="badge-preview" aria-label="Earned badges"></div>
+      <button class="classification-shortcut" id="classification-shortcut" type="button" hidden></button>
+      <p class="badge-celebration" id="badge-celebration" role="status" aria-live="polite" aria-atomic="true" hidden></p>
     </section>
 
-    <div class="layout">
+    <section class="card classification-view" id="classification-view" aria-labelledby="classification-title" hidden>
+      <div class="card-head">
+        <div>
+          <h2 id="classification-title" tabindex="-1">Plants waiting for classification</h2>
+          <p class="subtext">Only logged foods that still need a group and scoring status appear here.</p>
+        </div>
+        <button class="secondary-button" id="return-to-game" type="button">Return to game</button>
+      </div>
+      <div class="library-list" id="classification-list"></div>
+    </section>
+
+    <div class="layout" id="layout">
       <main class="main-column">
         <section class="card" aria-labelledby="week-title">
           <div class="card-head">
@@ -258,21 +297,18 @@
               <p class="subtext">Recognised plants, foods waiting for review, aliases and varieties.</p>
             </div>
           </div>
-          <p class="waiting-note" id="waiting-count" hidden></p>
-          <label class="sr-only" for="library-search">Search foods</label>
-          <input class="library-search" id="library-search" type="search" placeholder="Search foods, groups or aliases">
-          <div class="library-section">
-            <h3>Awaiting classification</h3>
-            <div class="library-list" id="unclassified-list"></div>
-          </div>
-          <div class="library-section">
-            <h3>Recognised plants</h3>
-            <p class="library-count" id="recognised-count"></p>
-            <div class="library-list" id="recognised-list"></div>
-          </div>
-          <div class="library-section">
-            <h3>Manage foods, aliases and varieties</h3>
-            <form class="library-form" id="library-form">
+          <button class="classification-shortcut" id="waiting-count" type="button" hidden></button>
+          <details class="library-details">
+            <summary>Open the complete searchable food library</summary>
+            <label class="sr-only" for="library-search">Search foods</label>
+            <input class="library-search" id="library-search" type="search" placeholder="Search foods, groups or aliases">
+            <div class="library-section">
+              <p class="library-count" id="recognised-count"></p>
+              <div class="library-list" id="recognised-list"></div>
+            </div>
+            <div class="library-section">
+              <h3>Add or edit a food</h3>
+              <form class="library-form" id="library-form">
               <input id="food-id" type="hidden">
               <label>Display name<input id="food-name" required maxlength="80"></label>
               <label>Primary food group
@@ -300,16 +336,22 @@
               <label>Additional tags (comma-separated)<input id="food-tags" maxlength="500" placeholder="Descriptive only"></label>
               <div class="library-actions">
                 <button class="primary-button" type="submit">Save food</button>
+                <span class="food-save-indicator" id="food-save-message" role="status" aria-live="polite" aria-atomic="true"></span>
                 <button class="secondary-button" id="cancel-food-edit" type="button" hidden>Cancel edit</button>
               </div>
-            </form>
-            <p class="library-help">Tags describe foods and never affect scoring. Counting rules are editable for each food. Classification is a game rule, not medical advice.</p>
-            <label class="library-form">Merge an identity (requires confirmation)
-              <select id="merge-source" aria-label="Food to merge"></select>
-              <select id="merge-target" aria-label="Identity to merge into"></select>
-              <button class="secondary-button" id="merge-button" type="button">Review and merge</button>
-            </label>
-          </div>
+              </form>
+              <p class="library-help">Tags describe foods and never affect scoring. Counting rules are editable for each food. Classification is a game rule, not medical advice.</p>
+            </div>
+            <div class="library-section">
+              <h3>Combine duplicate foods</h3>
+              <p class="library-help" id="merge-explanation">Choose two different foods. The food selected as “Keep this identity” retains its name and scoring identity; the other is merged into it.</p>
+              <div class="library-form">
+                <label>Food to combine<select id="merge-source" aria-label="Food to combine"></select></label>
+                <label>Keep this identity<select id="merge-target" aria-label="Keep this food's identity"></select></label>
+                <button class="secondary-button" id="merge-button" type="button" disabled>Review and combine</button>
+              </div>
+            </div>
+          </details>
           <p class="message" id="library-message" role="status" aria-live="polite"></p>
         </section>
       </main>
@@ -368,6 +410,13 @@
             <span aria-hidden="true">🔒</span>
           </div>
           <p class="backup-copy">Progress saves automatically in this browser. Download a JSON backup or restore one you saved earlier.</p>
+          <aside class="waiting-note" id="backup-reminder" aria-live="polite" hidden>
+            <strong>Time for a gentle backup reminder.</strong> A fresh copy helps protect your progress.
+            <div class="backup-actions">
+              <button class="primary-button" id="reminder-export-button" type="button">Download JSON backup now</button>
+              <button class="secondary-button" id="snooze-backup-button" type="button">Remind me in 3 days</button>
+            </div>
+          </aside>
           <div class="backup-actions">
             <button class="primary-button" id="export-button" type="button">Download JSON backup</button>
             <label class="restore-label" for="restore-file">
@@ -386,6 +435,7 @@
     "use strict";
     const STORAGE_KEY = "good-food-game.plant-tracker.v2";
     const LEGACY_STORAGE_KEY = "good-food-game.plant-tracker.v1";
+    const BACKUP_REMINDER_KEY = "good-food-game.backup-reminder.v1";
     const GROUPS = [
       { id: "fruit", name: "Fruit", icon: "🍎" },
       { id: "vegetables", name: "Vegetables", icon: "🥕" },
@@ -540,6 +590,10 @@
     const todayKey = dateKey(new Date());
     let selectedDate = todayKey;
     let loadWarning = "";
+    let classificationMode = false;
+    let badgeCelebrationTimer = 0;
+    let foodSavedTimer = 0;
+    let backupReminderTimer = 0;
     let state = loadState();
 
     function dateKey(date) {
@@ -572,6 +626,24 @@
       const normalized = value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
       if (!normalized) return "";
       return LEGACY_PLANT_NAMES[normalized] || normalized.replace(/-/g, " ");
+    }
+
+    function foodNameVariants(value) {
+      const words = normalizeLogName(value).split(" ");
+      const last = words.pop() || "";
+      const variants = new Set();
+      const add = ending => variants.add([...words, ending].filter(Boolean).join(" "));
+      if (last.endsWith("ies") && last.length > 3) add(`${last.slice(0, -3)}y`);
+      if (last.endsWith("ves") && last.length > 3) {
+        add(`${last.slice(0, -3)}f`);
+        add(`${last.slice(0, -3)}fe`);
+      }
+      if (last.endsWith("es") && last.length > 3) add(last.slice(0, -2));
+      if (last.endsWith("s") && last.length > 2) add(last.slice(0, -1));
+      if (last.endsWith("y") && last.length > 1) add(`${last.slice(0, -1)}ies`);
+      if (/(s|x|z|ch|sh)$/.test(last)) add(`${last}es`);
+      else add(`${last}s`);
+      return [...variants].filter(name => name !== value && name);
     }
 
     function canonicalPlantName(value) {
@@ -639,7 +711,11 @@
       const name = normalizeLogName(value);
       if (index.has(name)) return index.get(name);
       const prepared = name.replace(/^(?:(?:raw|roasted|chopped|sliced|cooked|fresh|steamed|grilled|baked|frozen)\s+)+/, "");
-      return index.get(prepared) || null;
+      if (index.has(prepared)) return index.get(prepared);
+      for (const variant of foodNameVariants(prepared)) {
+        if (index.has(variant)) return index.get(variant);
+      }
+      return null;
     }
 
     function canonicalFoodId(food) {
@@ -863,11 +939,22 @@
 
     function commitState(nextState) {
       try {
-        nextState.achievements = { ...(nextState.achievements || {}), ...currentBadgeDates(nextState) };
+        const previousBadges = { ...(state.achievements || {}), ...currentBadgeDates(state) };
+        const newlyEarned = currentBadgeDates(nextState);
+        nextState.achievements = { ...(nextState.achievements || {}), ...newlyEarned };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
         state = nextState;
         loadWarning = "";
         render();
+        const unlockedBadges = BADGES.filter(item => newlyEarned[item.id] && !previousBadges[item.id]);
+        if (unlockedBadges.length) {
+          const announcement = byId("badge-celebration");
+          const names = unlockedBadges.map(badge => badge.title).join(", ");
+          announcement.textContent = `${unlockedBadges.length === 1 ? "Badge" : "Badges"} unlocked: ${names}!`;
+          announcement.hidden = false;
+          window.clearTimeout(badgeCelebrationTimer);
+          badgeCelebrationTimer = window.setTimeout(() => { announcement.hidden = true; }, 4500);
+        }
         return true;
       } catch (error) {
         setMessage("save-message", "Could not save this change. Your existing saved data has not been replaced.", "error");
@@ -911,7 +998,11 @@
       const name = normalizeLogName(value);
       if (index.has(name)) return index.get(name);
       const prepared = name.replace(/^(?:(?:raw|roasted|chopped|sliced|cooked|fresh|steamed|grilled|baked|frozen)\s+)+/, "");
-      return index.get(prepared) || null;
+      if (index.has(prepared)) return index.get(prepared);
+      for (const variant of foodNameVariants(prepared)) {
+        if (index.has(variant)) return index.get(variant);
+      }
+      return null;
     }
 
     function ensureUnclassifiedFoods(sourceState) {
@@ -1088,23 +1179,23 @@
       const ids = new Set();
       for (const names of Object.values(state.days)) for (const name of names) {
         const food = findFood(name);
-        if (food?.status === "unclassified") ids.add(canonicalFoodId(food));
+        if (food?.status === "unclassified") ids.add(food.id);
       }
       return ids;
     }
 
     function renderLibrary() {
-      if (!byId("unclassified-list")) return;
+      if (!byId("recognised-list")) return;
       const foods = getFoods().slice().sort((a, b) => a.name.localeCompare(b.name));
       const query = normalizeLogName(byId("library-search").value);
       const matches = food => !query || [food.name, FOOD_GROUP_LABELS[food.group], food.variety, ...food.aliases, ...food.tags]
         .join(" ").toLowerCase().includes(query);
-      const unclassified = foods.filter(food => food.status === "unclassified" && matches(food));
-      const recognised = foods.filter(food => food.status !== "unclassified" && matches(food));
       const loggedWaiting = loggedUnclassifiedIds().size;
       byId("waiting-count").hidden = !loggedWaiting;
       byId("waiting-count").textContent = `🌱 ${loggedWaiting} ${loggedWaiting === 1 ? "plant" : "plants"} waiting for classification`;
-      byId("recognised-count").textContent = `${recognised.length} recognised foods in this view`;
+      byId("classification-shortcut").hidden = !loggedWaiting;
+      byId("classification-shortcut").textContent = `🌱 ${loggedWaiting} ${loggedWaiting === 1 ? "plant" : "plants"} waiting for classification — classify now`;
+      byId("recognised-count").textContent = `${foods.filter(matches).length} foods in this view`;
       const itemMarkup = food => {
         const parent = foods.find(item => item.id === food.parentId)?.name || food.parentId;
         const details = [
@@ -1118,11 +1209,169 @@
         ].filter(Boolean).join(" · ");
         return `<div class="library-item"><p><strong>${escapeHTML(food.name)}</strong><br><small>${escapeHTML(details)}</small></p><div class="library-actions"><button type="button" data-edit-food="${escapeHTML(food.id)}">Edit</button></div></div>`;
       };
-      byId("unclassified-list").innerHTML = unclassified.length ? unclassified.map(itemMarkup).join("") : "<p class=\"empty-collection\">Nothing waiting here.</p>";
-      byId("recognised-list").innerHTML = recognised.length ? recognised.map(itemMarkup).join("") : "<p class=\"empty-collection\">No recognised foods match.</p>";
+      const matchingFoods = foods.filter(matches);
+      byId("recognised-list").innerHTML = matchingFoods.length ? matchingFoods.map(itemMarkup).join("") : "<p class=\"empty-collection\">No foods match.</p>";
       const options = foods.map(food => `<option value="${escapeHTML(food.id)}">${escapeHTML(food.name)}</option>`).join("");
+      const sourceId = byId("merge-source").value;
+      const targetId = byId("merge-target").value;
       byId("merge-source").innerHTML = options;
       byId("merge-target").innerHTML = options;
+      if (foods.some(food => food.id === sourceId)) byId("merge-source").value = sourceId;
+      if (foods.some(food => food.id === targetId)) byId("merge-target").value = targetId;
+      updateMergeButton();
+      renderClassificationList();
+    }
+
+    function renderClassificationList() {
+      const list = byId("classification-list");
+      if (!list) return;
+      const pending = [...loggedUnclassifiedIds()]
+        .map(id => getFoods().find(food => food.id === id))
+        .filter(food => food?.status === "unclassified")
+        .sort((a, b) => a.name.localeCompare(b.name));
+      list.innerHTML = pending.length ? pending.map(food => `
+        <div class="classification-item" data-classification-item="${escapeHTML(food.id)}">
+          <strong>${escapeHTML(food.name)}</strong>
+          <label>Food group
+            <select data-classify-group aria-label="Food group for ${escapeHTML(food.name)}">
+              <option value="">Choose a group</option>
+              ${GROUPS.filter(group => group.id !== "unclassified").map(group => `<option value="${group.id}">${escapeHTML(group.name)}</option>`).join("")}
+            </select>
+          </label>
+          <label>Scoring
+            <select data-classify-status aria-label="Scoring status for ${escapeHTML(food.name)}">
+              <option value="">Choose status</option>
+              <option value="counts">Counts toward diversity</option>
+              <option value="excluded">Does not count</option>
+            </select>
+          </label>
+          <button type="button" data-classify-food="${escapeHTML(food.id)}" disabled>Save classification</button>
+        </div>`).join("") : "<p class=\"empty-collection\">Everything logged is classified. Your game is ready.</p>";
+      byId("dashboard").hidden = classificationMode;
+      byId("layout").hidden = classificationMode;
+      byId("classification-view").hidden = !classificationMode;
+    }
+
+    function openClassificationView() {
+      if (!loggedUnclassifiedIds().size) return;
+      classificationMode = true;
+      renderClassificationList();
+      byId("classification-title").focus();
+    }
+
+    function closeClassificationView() {
+      classificationMode = false;
+      renderClassificationList();
+      byId("page-title").focus();
+    }
+
+    function classifyLoggedFood(event) {
+      const button = event.target.closest("[data-classify-food]");
+      if (!button) return;
+      const item = button.closest("[data-classification-item]");
+      const id = button.dataset.classifyFood;
+      const group = item.querySelector("[data-classify-group]").value;
+      const status = item.querySelector("[data-classify-status]").value;
+      const food = getFoods().find(record => record.id === id);
+      if (!food || food.status !== "unclassified" || !loggedUnclassifiedIds().has(id) ||
+          !GROUPS.some(option => option.id === group && group !== "unclassified") ||
+          !["counts", "excluded"].includes(status)) {
+        setMessage("library-message", "Choose a food group and scoring status for a logged plant.", "error");
+        return;
+      }
+      const nextState = cloneState();
+      const changed = { ...food, group, status };
+      if (food.source === "built-in") nextState.library.overrides[id] = changed;
+      else {
+        const index = nextState.library.customFoods.findIndex(record => record.id === id);
+        if (index < 0) {
+          setMessage("library-message", "This food is no longer available to classify.", "error");
+          return;
+        }
+        nextState.library.customFoods[index] = changed;
+      }
+      if (commitState(nextState) && !loggedUnclassifiedIds().size) {
+        closeClassificationView();
+        setMessage("save-message", "All logged plants are classified. Back to your game!", "success");
+      }
+    }
+
+    function updateMergeButton() {
+      const sourceId = byId("merge-source")?.value;
+      const targetId = byId("merge-target")?.value;
+      byId("merge-button").disabled = !sourceId || !targetId || sourceId === targetId;
+    }
+
+    function renderGarden() {
+      const count = qualifyingPlantsForWeek(mondayKey(todayKey)).size;
+      const stages = [
+        { min: 30, icon: "🌳", name: "A thriving garden", note: "30 qualifying plants and beyond — keep growing!" },
+        { min: 20, icon: "🌷", name: "Your garden is blooming", note: "At 30 qualifying plants, it grows into a thriving garden." },
+        { min: 10, icon: "🌿", name: "Your garden is taking root", note: "At 20 qualifying plants, it begins to bloom." },
+        { min: 5, icon: "🌱", name: "A new sprout is growing", note: "At 10 qualifying plants, more greenery appears." },
+        { min: 0, icon: "🪴", name: "Your garden is just starting", note: "At 5 qualifying plants, your first sprout appears." }
+      ];
+      const stage = stages.find(item => count >= item.min);
+      byId("garden-art").textContent = stage.icon;
+      byId("garden-stage").innerHTML = `${stage.name}<small>${stage.note} This week's garden resets Monday; earned badges stay yours.</small>`;
+      byId("garden").setAttribute("aria-label", `${stage.name}. ${count} qualifying plants this week.`);
+    }
+
+    function getBackupReminder() {
+      const saved = localStorage.getItem(BACKUP_REMINDER_KEY);
+      if (saved) {
+        const reminder = JSON.parse(saved);
+        if (Number.isFinite(reminder.lastBackupAt) && Number.isFinite(reminder.snoozedUntil)) return reminder;
+      }
+      const reminder = { lastBackupAt: Date.now(), snoozedUntil: 0 };
+      localStorage.setItem(BACKUP_REMINDER_KEY, JSON.stringify(reminder));
+      return reminder;
+    }
+
+    function renderBackupReminder() {
+      try {
+        const reminder = getBackupReminder();
+        const now = Date.now();
+        const nextReminderAt = Math.max(reminder.lastBackupAt + 7 * 24 * 60 * 60 * 1000, reminder.snoozedUntil);
+        const delay = nextReminderAt - now;
+        byId("backup-reminder").hidden = delay > 0;
+        window.clearTimeout(backupReminderTimer);
+        if (delay > 0) backupReminderTimer = window.setTimeout(renderBackupReminder, Math.min(delay + 1, 2147483647));
+      } catch (error) {
+        byId("backup-reminder").hidden = true;
+        setMessage("backup-message", "Backup reminders are unavailable because browser storage could not be updated.", "error");
+      }
+    }
+
+    function recordBackupDownload() {
+      try {
+        localStorage.setItem(BACKUP_REMINDER_KEY, JSON.stringify({ lastBackupAt: Date.now(), snoozedUntil: 0 }));
+      } catch (error) {
+        return false;
+      }
+      renderBackupReminder();
+      return true;
+    }
+
+    function downloadBackup() {
+      try {
+        const backup = { version: 2, ...createBackupSnapshot() };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `good-food-game-backup-${todayKey}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        const reminderSaved = recordBackupDownload();
+        setMessage("backup-message", reminderSaved
+          ? "Backup downloaded. Keep it somewhere safe."
+          : "Backup downloaded, but its reminder date could not be saved.", reminderSaved ? "success" : "error");
+      } catch (error) {
+        setMessage("backup-message", `Backup not downloaded: ${error.message || "The browser could not create the file."}`, "error");
+      }
     }
 
     function editFood(id) {
@@ -1146,6 +1395,7 @@
       const editingId = byId("food-id").value;
       if (!name) {
         setMessage("library-message", "Enter a display name for this food.", "error");
+        setFoodSaveStatus("Enter a display name for this food.", "error");
         return;
       }
       const nextState = cloneState();
@@ -1194,10 +1444,22 @@
           byId("food-id").value = "";
           byId("cancel-food-edit").hidden = true;
           setMessage("library-message", "Food classification saved on this device. Existing logs now use the updated rules.", "success");
+          setFoodSaveStatus("✓ Saved", "success");
+          window.clearTimeout(foodSavedTimer);
+          foodSavedTimer = window.setTimeout(() => setFoodSaveStatus("", ""), 2000);
+        } else {
+          setFoodSaveStatus("Could not save food. Your saved library was left unchanged.", "error");
         }
       } catch (error) {
         setMessage("library-message", `Food not saved: ${error.message}`, "error");
+        setFoodSaveStatus(`Could not save food: ${error.message}`, "error");
       }
+    }
+
+    function setFoodSaveStatus(text, kind) {
+      const status = byId("food-save-message");
+      status.textContent = text;
+      status.className = `food-save-indicator${kind ? ` ${kind}` : ""}`;
     }
 
     function mergeFoodIdentities() {
@@ -1206,10 +1468,10 @@
       const source = getFoods().find(food => food.id === sourceId);
       const target = getFoods().find(food => food.id === targetId);
       if (!source || !target || source.id === target.id || canonicalFoodId(target) === source.id) {
-        setMessage("library-message", "Choose two different identities without a merge loop.", "error");
+        setMessage("library-message", "Choose two different foods without a merge loop.", "error");
         return;
       }
-      if (!window.confirm(`Merge ${source.name} into ${target.name}? Original log entries stay unchanged, but historical weekly qualifying totals and personal bests may decrease because these foods will count as one identity.`)) return;
+      if (!window.confirm(`Combine ${source.name} into ${target.name}? ${target.name} keeps its name and scoring identity. Original log entries stay unchanged, but historical weekly qualifying totals and personal bests may decrease because these foods will count as one identity.`)) return;
       const nextState = cloneState();
       const changed = { ...source, aliasTo: target.id, source: source.source };
       if (source.source === "built-in") nextState.library.overrides[source.id] = changed;
@@ -1255,6 +1517,7 @@
       const percent = Math.round((count / 30) * 100);
       byId("week-dates").textContent = `${localDateLabel(week, { month: "short", day: "numeric" })} – ${localDateLabel(dateKey(sunday), { month: "short", day: "numeric" })}`;
       byId("week-count").textContent = count;
+      byId("dashboard-week-count").textContent = count;
       byId("week-percent").textContent = `${percent}% of goal`;
       byId("week-fill").style.width = `${Math.min(percent, 100)}%`;
       byId("week-progress").setAttribute("aria-valuenow", String(Math.min(count, 30)));
@@ -1266,6 +1529,7 @@
       const current = streakEndingAt(state.days[todayKey]?.length ? todayKey : dateKey(yesterday));
       const records = streakRecords();
       byId("current-streak").textContent = current;
+      byId("dashboard-streak").textContent = current;
       byId("best-streak").textContent = records.best;
       byId("streak-note").textContent = state.days[todayKey]?.length
         ? "Lovely — you've logged something today."
@@ -1296,11 +1560,16 @@
       const earned = { ...(state.achievements || {}), ...currentBadgeDates() };
       byId("badge-list").innerHTML = BADGES.map(badge => {
         const date = earned[badge.id];
-        return `<div class="badge${date ? " unlocked" : ""}" ${date ? `title="Earned ${localDateLabel(date)}"` : ""}>
+        return `<div class="badge ${date ? "unlocked" : "locked"}" ${date ? `title="Earned ${localDateLabel(date)}"` : ""}>
           <span class="badge-icon" aria-hidden="true">${badge.icon}</span>
           <span><span class="badge-title">${badge.title}</span><span class="badge-detail">${date ? `Earned ${localDateLabel(date)}` : badge.detail}</span></span>
         </div>`;
       }).join("");
+      const unlocked = BADGES.filter(badge => earned[badge.id]);
+      byId("dashboard-badge-count").textContent = unlocked.length;
+      byId("badge-preview").innerHTML = unlocked.length
+        ? unlocked.map(badge => `<span class="badge-preview-item">${badge.icon} ${escapeHTML(badge.title)}</span>`).join("")
+        : '<span class="subtext">Your earned badges will appear here.</span>';
     }
 
     function renderRecords() {
@@ -1329,6 +1598,7 @@
       byId("log-date").value = selectedDate;
       byId("log-date").max = todayKey;
       renderWeek();
+      renderGarden();
       renderPlants();
       renderStreaks();
       renderFoodGroups();
@@ -1336,6 +1606,7 @@
       renderRecords();
       renderRecent();
       renderLibrary();
+      renderBackupReminder();
       if (loadWarning) setMessage("save-message", loadWarning, "error");
     }
 
@@ -1406,28 +1677,36 @@
         byId("cancel-food-edit").hidden = true;
       });
       byId("library-search").addEventListener("input", renderLibrary);
-      byId("unclassified-list").addEventListener("click", event => {
-        const button = event.target.closest("[data-edit-food]");
-        if (button) editFood(button.dataset.editFood);
-      });
       byId("recognised-list").addEventListener("click", event => {
         const button = event.target.closest("[data-edit-food]");
         if (button) editFood(button.dataset.editFood);
       });
+      byId("classification-shortcut").addEventListener("click", openClassificationView);
+      byId("waiting-count").addEventListener("click", openClassificationView);
+      byId("return-to-game").addEventListener("click", closeClassificationView);
+      byId("classification-list").addEventListener("change", event => {
+        const item = event.target.closest("[data-classification-item]");
+        if (!item) return;
+        const group = item.querySelector("[data-classify-group]").value;
+        const status = item.querySelector("[data-classify-status]").value;
+        item.querySelector("[data-classify-food]").disabled = !group || !status;
+      });
+      byId("classification-list").addEventListener("click", classifyLoggedFood);
       byId("merge-button").addEventListener("click", mergeFoodIdentities);
+      byId("merge-source").addEventListener("change", updateMergeButton);
+      byId("merge-target").addEventListener("change", updateMergeButton);
 
-      byId("export-button").addEventListener("click", () => {
-        const backup = { version: 2, ...createBackupSnapshot() };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `good-food-game-backup-${todayKey}.json`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-        setMessage("backup-message", "Backup downloaded. Keep it somewhere safe.", "success");
+      byId("export-button").addEventListener("click", downloadBackup);
+      byId("reminder-export-button").addEventListener("click", downloadBackup);
+      byId("snooze-backup-button").addEventListener("click", () => {
+        try {
+          const reminder = getBackupReminder();
+          reminder.snoozedUntil = Date.now() + 3 * 24 * 60 * 60 * 1000;
+          localStorage.setItem(BACKUP_REMINDER_KEY, JSON.stringify(reminder));
+          renderBackupReminder();
+        } catch (error) {
+          setMessage("backup-message", "The reminder could not be snoozed because browser storage is unavailable.", "error");
+        }
       });
 
       byId("restore-file").addEventListener("change", async event => {

@@ -22,6 +22,7 @@ const {
   currentBadgeDates,
   BUILTIN_PLANTS,
   findFood,
+  findFoodForState,
   createBackupSnapshot,
   normalizeState,
   ensureUnclassifiedFoods,
@@ -41,6 +42,32 @@ test("deduplicates repeated names and recognizes common plant variations", () =>
     "Flaxseed, ground flaxseed, Ground  Flax Seed, flax seeds, CHIA, chia seeds, WALNUT, walnuts"
   )), ["flaxseed", "chia", "walnuts"]);
   assert.equal(canonicalPlantName("  OATS  "), "oats");
+});
+
+test("recognizes common singulars and plurals without adding duplicate diversity", () => {
+  const logged = parsePlantEntriesPreservingAliases("tomato, tomatoes, plum, plums");
+  assert.equal(logged.length, 4);
+  assert.equal(uniquePlantsForWeek({ "2026-12-21": logged }, "2026-12-21").size, 2);
+  assert.equal(canonicalPlantName("tomatoes"), canonicalPlantName("tomato"));
+  assert.equal(findFood("plum").id, findFood("plums").id);
+});
+
+test("singular and plural lookup applies to custom foods while retaining manual aliases", () => {
+  const state = normalizeState({
+    version: 2,
+    days: { "2026-12-21": ["soursop", "soursops", "guanabana"] },
+    library: {
+      customFoods: [{
+        id: "soursop", name: "Soursop", group: "fruit", parentId: "", variety: "",
+        aliases: ["guanabana"], status: "counts", tags: [], source: "user-created"
+      }],
+      overrides: {}
+    },
+    achievements: {}
+  });
+  assert.equal(findFoodForState("soursops", state).id, "soursop");
+  assert.equal(findFoodForState("guanabana", state).id, "soursop");
+  assert.equal(qualifyingPlantsForWeek("2026-12-21", state).size, 1);
 });
 
 test("accepts more than 30 different free-text plant names", () => {
